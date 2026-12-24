@@ -62,6 +62,11 @@ export interface UiStrings {
   publishedTaskPrefix: string;
   publishedTaskMeta: (words: number, s1: number, s2: number) => string;
   enterPublishedTask: string;
+  acceptTaskCta: string;
+  noTaskTitle: string;
+  noTaskDesc: string;
+  goToTeacherBtn: string;
+  strictModeLabel: string;
   examConfigTitle: string;
   studentNameLabel: string;
   studentNamePlaceholder: string;
@@ -180,6 +185,28 @@ export interface UiStrings {
   tabDimensions: string;
   tabUpgrades: string;
   tabFulltext: string;
+  tabActivity: (count: number) => string;
+  activitySummaryTabSwitches: string;
+  activitySummaryAwayTime: (sec: number) => string;
+  activitySummaryPasteBlocked: string;
+  activitySummaryAiOps: string;
+  activitySummaryAiApplied: (n: number) => string;
+  activitySummaryTotal: string;
+  activityFilterAll: string;
+  activityFilterStage1: string;
+  activityFilterStage2: string;
+  activityFilterIntegrity: string;
+  activityFilterAi: string;
+  activityExportCsv: string;
+  activityEmpty: string;
+  activityColTime: string;
+  activityColStage: string;
+  activityColAction: string;
+  activityColDetail: string;
+  activityColWords: string;
+  activityStage1Short: string;
+  activityStage2Short: string;
+  activityIntegrityBadge: (tabSwitches: number, pasteBlocked: number) => string;
   fourDimComparisonTitle: string;
   legendClosedBook: string;
   legendAssisted: string;
@@ -218,8 +245,8 @@ export interface UiStrings {
 }
 
 const ZH_STRINGS: UiStrings = {
-  htmlTitle: '墨试 · 英语写作双阶段模拟考场',
-  brandTitle: '墨试 ExamWrite',
+  htmlTitle: '英语写作双阶段模拟考场',
+  brandTitle: 'ExamWrite',
   navAriaLabel: '主导航',
   mobileNavAriaLabel: '移动端导航',
   navLobbyStudent: '考场大厅',
@@ -248,16 +275,21 @@ const ZH_STRINGS: UiStrings = {
   langEn: 'EN',
 
   lobbyTitle: '双阶段写作考场',
-  lobbySubtitle: '先闭卷独立作答，再解锁 AI 润色，最后生成两次对比测评。',
-  step1Label: '01. 闭卷独立写作',
-  step1Desc: '禁用 AI 与粘贴纠错，限时完成真实水平初稿。',
-  step2Label: '02. AI 协同润色',
-  step2Desc: '解锁语法、词汇与逻辑辅导，实时追踪修订差异。',
-  step3Label: '03. 双阶段对比测评',
-  step3Desc: '独立评估两次成绩与 AI 依赖度，生成提分建议。',
+  lobbySubtitle: '',
+  step1Label: '闭卷独立写作',
+  step1Desc: '',
+  step2Label: 'AI 协同润色',
+  step2Desc: '',
+  step3Label: '双阶段对比测评',
+  step3Desc: '',
   publishedTaskPrefix: '教师布置任务',
-  publishedTaskMeta: (words, s1, s2) => `目标 ${words} 词 · 闭卷 ${s1} 分钟 + AI 协同 ${s2} 分钟`,
-  enterPublishedTask: '进入教师布置考试',
+  publishedTaskMeta: (words, s1, s2) => `闭卷 ${s1} 分钟 → AI 协同 ${s2} 分钟 · 目标 ${words} 词`,
+  enterPublishedTask: '接受任务并开始',
+  acceptTaskCta: '接受任务',
+  noTaskTitle: '暂无教师布置的任务',
+  noTaskDesc: '教师在教师端发布考题后，任务会显示在这里供你直接接受并进入考场。',
+  goToTeacherBtn: '前往教师端布置',
+  strictModeLabel: '阶段一禁粘贴纠错',
   examConfigTitle: '选择考试与题目',
   studentNameLabel: '考生姓名',
   studentNamePlaceholder: '输入姓名',
@@ -382,6 +414,33 @@ const ZH_STRINGS: UiStrings = {
   tabDimensions: '维度评分',
   tabUpgrades: '改写亮点与建议',
   tabFulltext: '两稿对照与 AI 记录',
+  tabActivity: (count) => `操作日志 (${count})`,
+  activitySummaryTabSwitches: '切屏次数',
+  activitySummaryAwayTime: (sec) => `累计离开 ${sec}s`,
+  activitySummaryPasteBlocked: '阶段一粘贴拦截',
+  activitySummaryAiOps: 'AI 调用 / 采纳',
+  activitySummaryAiApplied: (n) => `采纳 ${n} 次`,
+  activitySummaryTotal: '总操作记录',
+  activityFilterAll: '全部',
+  activityFilterStage1: '阶段一',
+  activityFilterStage2: '阶段二',
+  activityFilterIntegrity: '切屏与粘贴',
+  activityFilterAi: 'AI 交互',
+  activityExportCsv: '导出 CSV',
+  activityEmpty: '当前筛选下暂无操作记录。',
+  activityColTime: '考试耗时',
+  activityColStage: '阶段',
+  activityColAction: '操作',
+  activityColDetail: '详情',
+  activityColWords: '词数',
+  activityStage1Short: '闭卷',
+  activityStage2Short: '协同',
+  activityIntegrityBadge: (tabSwitches, pasteBlocked) => {
+    const parts: string[] = [];
+    if (tabSwitches > 0) parts.push(`切屏 ${tabSwitches} 次`);
+    if (pasteBlocked > 0) parts.push(`拦截粘贴 ${pasteBlocked} 次`);
+    return parts.join(' · ');
+  },
   fourDimComparisonTitle: '四维评分对比',
   legendClosedBook: '闭卷',
   legendAssisted: '协同',
@@ -459,8 +518,13 @@ const EN_STRINGS: UiStrings = {
   step3Label: '03. Dual Evaluation',
   step3Desc: 'Compare Stage 1 vs. Stage 2 scores, AI reliance, and study plan.',
   publishedTaskPrefix: 'Assigned Task',
-  publishedTaskMeta: (words, s1, s2) => `Target ${words} words · Closed-Book ${s1}m + AI Copilot ${s2}m`,
-  enterPublishedTask: 'Start Assigned Exam',
+  publishedTaskMeta: (words, s1, s2) => `Stage 1 (${s1}m) → Stage 2 (${s2}m) · Target ${words} words`,
+  enterPublishedTask: 'Accept & Start Exam',
+  acceptTaskCta: 'Start Task',
+  noTaskTitle: 'No Task Assigned Yet',
+  noTaskDesc: 'Once your teacher publishes a writing task in Teacher view, it will appear here ready to start.',
+  goToTeacherBtn: 'Assign in Teacher View',
+  strictModeLabel: 'No paste / spellcheck in Stage 1',
   examConfigTitle: 'Select Exam & Prompt',
   studentNameLabel: 'Candidate',
   studentNamePlaceholder: 'Enter name',
@@ -585,6 +649,33 @@ const EN_STRINGS: UiStrings = {
   tabDimensions: 'Rubric Scores',
   tabUpgrades: 'Key Upgrades & Plan',
   tabFulltext: 'Diff & AI Logs',
+  tabActivity: (count) => `Activity Log (${count})`,
+  activitySummaryTabSwitches: 'Tab Switches',
+  activitySummaryAwayTime: (sec) => `${sec}s total away`,
+  activitySummaryPasteBlocked: 'Paste Blocked (S1)',
+  activitySummaryAiOps: 'AI Calls / Applied',
+  activitySummaryAiApplied: (n) => `${n} applied`,
+  activitySummaryTotal: 'Total Events',
+  activityFilterAll: 'All',
+  activityFilterStage1: 'Stage 1',
+  activityFilterStage2: 'Stage 2',
+  activityFilterIntegrity: 'Integrity',
+  activityFilterAi: 'AI Actions',
+  activityExportCsv: 'Export CSV',
+  activityEmpty: 'No recorded events match this filter.',
+  activityColTime: 'Elapsed',
+  activityColStage: 'Stage',
+  activityColAction: 'Action',
+  activityColDetail: 'Detail',
+  activityColWords: 'Words',
+  activityStage1Short: 'S1',
+  activityStage2Short: 'S2',
+  activityIntegrityBadge: (tabSwitches, pasteBlocked) => {
+    const parts: string[] = [];
+    if (tabSwitches > 0) parts.push(`${tabSwitches} tab switch${tabSwitches > 1 ? 'es' : ''}`);
+    if (pasteBlocked > 0) parts.push(`${pasteBlocked} paste blocked`);
+    return parts.join(' · ');
+  },
   fourDimComparisonTitle: '4-Dimension Score Comparison',
   legendClosedBook: 'Stage 1',
   legendAssisted: 'Stage 2',

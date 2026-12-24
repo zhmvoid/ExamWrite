@@ -193,7 +193,16 @@ export function loadSavedHistory(seedRecords: ExamSessionRecord[]): ExamSessionR
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return seedRecords;
-    return parsed as ExamSessionRecord[];
+    const seedById = new Map(seedRecords.map((s) => [s.id, s]));
+    return (parsed as ExamSessionRecord[]).map((rec) => {
+      if (!rec.activityLogs && rec.isSample) {
+        const seed = seedById.get(rec.id);
+        if (seed?.activityLogs) {
+          return { ...rec, activityLogs: seed.activityLogs };
+        }
+      }
+      return rec;
+    });
   } catch {
     return seedRecords;
   }

@@ -330,6 +330,23 @@ In conclusion, although remote work requires traditional downtown economies and 
       ],
     },
   ],
+  activityLogs: [
+    { id: 's1-1', timestamp: '2026-12-16T13:53:00.000Z', elapsedSec: 0, stage: 'stage1', type: 'exam_started', detail: '远程办公与城市结构变革', wordCount: 0 },
+    { id: 's1-2', timestamp: '2026-12-16T13:53:22.000Z', elapsedSec: 22, stage: 'stage1', type: 'first_input', wordCount: 1 },
+    { id: 's1-3', timestamp: '2026-12-16T13:56:40.000Z', elapsedSec: 220, stage: 'stage1', type: 'writing_milestone', wordCount: 52, meta: { milestone: 50 } },
+    { id: 's1-4', timestamp: '2026-12-16T14:01:10.000Z', elapsedSec: 490, stage: 'stage1', type: 'writing_milestone', wordCount: 104, meta: { milestone: 100 } },
+    { id: 's1-5', timestamp: '2026-12-16T14:06:15.000Z', elapsedSec: 795, stage: 'stage1', type: 'writing_milestone', wordCount: 155, meta: { milestone: 150 } },
+    { id: 's1-6', timestamp: '2026-12-16T14:15:00.000Z', elapsedSec: 1320, stage: 'stage1', type: 'stage1_submitted', wordCount: 214 },
+    { id: 's1-7', timestamp: '2026-12-16T14:15:40.000Z', elapsedSec: 1360, stage: 'stage2', type: 'ai_requested', detail: '优化开头段“more and more / big”等口语化表达', wordCount: 214 },
+    { id: 's1-8', timestamp: '2026-12-16T14:15:43.000Z', elapsedSec: 1363, stage: 'stage2', type: 'ai_succeeded', wordCount: 214, meta: { suggestionCount: 1 } },
+    { id: 's1-9', timestamp: '2026-12-16T14:16:12.000Z', elapsedSec: 1392, stage: 'stage2', type: 'ai_suggestion_applied', detail: '开头段学术词汇升级', wordCount: 230 },
+    { id: 's1-10', timestamp: '2026-12-16T14:21:00.000Z', elapsedSec: 1680, stage: 'stage2', type: 'ai_requested', detail: '扩展第二段“市中心商户受损”与“团队协作”的论证具体性', wordCount: 245 },
+    { id: 's1-11', timestamp: '2026-12-16T14:21:04.000Z', elapsedSec: 1684, stage: 'stage2', type: 'ai_succeeded', wordCount: 245, meta: { suggestionCount: 1 } },
+    { id: 's1-12', timestamp: '2026-12-16T14:21:35.000Z', elapsedSec: 1715, stage: 'stage2', type: 'ai_suggestion_applied', detail: '增强社会经济视角论证深度', wordCount: 276 },
+    { id: 's1-13', timestamp: '2026-12-16T14:24:10.000Z', elapsedSec: 1870, stage: 'stage2', type: 'diff_toggled', wordCount: 276 },
+    { id: 's1-14', timestamp: '2026-12-16T14:26:20.000Z', elapsedSec: 2000, stage: 'stage2', type: 'stage2_submitted', wordCount: 276 },
+    { id: 's1-15', timestamp: '2026-12-16T14:26:24.000Z', elapsedSec: 2004, stage: 'stage2', type: 'evaluation_completed', wordCount: 276 },
+  ],
   report: {
     stage1: {
       totalScore: 6.5,
@@ -490,6 +507,18 @@ Therefore, striking a balance between digital leisure and deliberate reading is 
       appliedCount: 2,
       suggestions: [],
     },
+  ],
+  activityLogs: [
+    { id: 's2-1', timestamp: '2026-12-17T08:45:00.000Z', elapsedSec: 0, stage: 'stage1', type: 'exam_started', detail: '数字化时代的深度阅读与专注力', wordCount: 0 },
+    { id: 's2-2', timestamp: '2026-12-17T08:45:31.000Z', elapsedSec: 31, stage: 'stage1', type: 'first_input', wordCount: 1 },
+    { id: 's2-3', timestamp: '2026-12-17T08:50:12.000Z', elapsedSec: 312, stage: 'stage1', type: 'window_blur', wordCount: 64 },
+    { id: 's2-4', timestamp: '2026-12-17T08:50:29.000Z', elapsedSec: 329, stage: 'stage1', type: 'window_focus', wordCount: 64, meta: { awaySec: 17 } },
+    { id: 's2-5', timestamp: '2026-12-17T08:53:05.000Z', elapsedSec: 485, stage: 'stage1', type: 'paste_blocked', wordCount: 92, meta: { chars: 118 } },
+    { id: 's2-6', timestamp: '2026-12-17T09:06:00.000Z', elapsedSec: 1260, stage: 'stage1', type: 'stage1_submitted', wordCount: 168 },
+    { id: 's2-7', timestamp: '2026-12-17T09:06:45.000Z', elapsedSec: 1305, stage: 'stage2', type: 'ai_requested', detail: '升级“lots of time / very common / fast and interesting”等基础表达', wordCount: 168 },
+    { id: 's2-8', timestamp: '2026-12-17T09:06:49.000Z', elapsedSec: 1309, stage: 'stage2', type: 'ai_succeeded', wordCount: 168, meta: { suggestionCount: 2 } },
+    { id: 's2-9', timestamp: '2026-12-17T09:15:00.000Z', elapsedSec: 1800, stage: 'stage2', type: 'stage2_submitted', wordCount: 194 },
+    { id: 's2-10', timestamp: '2026-12-17T09:15:04.000Z', elapsedSec: 1804, stage: 'stage2', type: 'evaluation_completed', wordCount: 194 },
   ],
   report: {
     stage1: {

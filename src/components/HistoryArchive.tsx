@@ -22,13 +22,10 @@ export function HistoryArchive({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {t.archiveTitle}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">{t.archiveSubtitle}</p>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+          {t.archiveTitle}
+        </h1>
         <button
           type="button"
           onClick={onStartNewExam}

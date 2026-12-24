@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -18,6 +18,7 @@ import type {
   AiAssistResponse,
   AiInteractionLog,
   AiSuggestionItem,
+  ExamActivityType,
   Locale,
 } from '../types/exam';
 import {
@@ -52,6 +53,15 @@ interface StageWorkspaceProps {
   onSubmitStage1: () => void;
   onAddAiLog: (log: AiInteractionLog) => void;
   onIncrementLogApplied: (logId: string) => void;
+  onLogActivity: (
+    type: ExamActivityType,
+    opts?: {
+      stage?: 'stage1' | 'stage2';
+      detail?: string;
+      wordCount?: number;
+      meta?: Record<string, number | string | boolean>;
+    },
+  ) => void;
   onSubmitStage2ForEvaluation: () => void;
 }
 
@@ -84,6 +94,7 @@ export function StageWorkspace({
   onSubmitStage1,
   onAddAiLog,
   onIncrementLogApplied,
+  onLogActivity,
   onSubmitStage2ForEvaluation,
 }: StageWorkspaceProps) {
   const t = getUiStrings(locale);
@@ -105,11 +116,91 @@ export function StageWorkspace({
   const [aiError, setAiError] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+  const blurredAtRef = useRef<number | null>(null);
+  const firstInputLoggedRef = useRef<{ stage1: boolean; stage2: boolean }>({
+    stage1: false,
+    stage2: false,
+  });
+  const milestonesLoggedRef = useRef<Set<number>>(new Set());
+  const lastSnapshotWordsRef = useRef<number>(wordCount);
+  const currentWordCountRef = useRef<number>(wordCount);
+  currentWordCountRef.current = wordCount;
+
   useEffect(() => {
     setConfirmEarlySubmit(false);
     setShowDiff(false);
     setPasteNotice(false);
+    lastSnapshotWordsRef.current = wordCount;
   }, [stage]);
+
+  // Track window/tab switches and away duration
+  useEffect(() => {
+    const handleBlur = () => {
+      if (blurredAtRef.current !== null) return;
+      blurredAtRef.current = Date.now();
+      onLogActivity('window_blur', {
+        stage,
+        wordCount: currentWordCountRef.current,
+      });
+    };
+
+    const handleFocus = () => {
+      if (blurredAtRef.current === null) return;
+      const awaySec = Math.max(1, Math.round((Date.now() - blurredAtRef.current) / 1000));
+      blurredAtRef.current = null;
+      onLogActivity('window_focus', {
+        stage,
+        wordCount: currentWordCountRef.current,
+        meta: { awaySec },
+      });
+    };
+
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [stage, onLogActivity]);
+
+  // Periodic writing progress snapshots (every 15s if word count changed meaningfully)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const curr = currentWordCountRef.current;
+      const delta = curr - lastSnapshotWordsRef.current;
+      if (Math.abs(delta) >= 5) {
+        lastSnapshotWordsRef.current = curr;
+        onLogActivity('writing_burst', {
+          stage,
+          wordCount: curr,
+          meta: { deltaWords: delta },
+        });
+      }
+    }, 15000);
+    return () => window.clearInterval(timer);
+  }, [stage, onLogActivity]);
+
+  // Track first keystroke & word count milestones
+  const recordWritingChange = (nextText: string) => {
+    const nextWords = countWords(nextText);
+    if (!firstInputLoggedRef.current[stage] && nextText.trim().length > 0) {
+      firstInputLoggedRef.current[stage] = true;
+      onLogActivity('first_input', { stage, wordCount: nextWords });
+    }
+    const milestones = Array.from(new Set([50, 100, 150, 200, 250, 300, targetWords])).sort(
+      (a, b) => a - b,
+    );
+    for (const m of milestones) {
+      if (m > 0 && nextWords >= m && !milestonesLoggedRef.current.has(m)) {
+        milestonesLoggedRef.current.add(m);
+        onLogActivity('writing_milestone', {
+          stage,
+          wordCount: nextWords,
+          meta: { milestone: m },
+        });
+      }
+    }
+  };
 
   const revisionMetrics = useMemo(
     () => computeRevisionMetrics(stage1Essay, stage2Essay),
@@ -122,9 +213,35 @@ export function StageWorkspace({
   );
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pastedText = e.clipboardData?.getData('text') || '';
     if (isStage1 && strictNoPaste) {
       e.preventDefault();
       setPasteNotice(true);
+      onLogActivity('paste_blocked', {
+        stage,
+        wordCount,
+        meta: { chars: pastedText.length },
+      });
+      return;
+    }
+    if (pastedText.trim().length > 0) {
+      onLogActivity('paste_allowed', {
+        stage,
+        wordCount: wordCount + countWords(pastedText),
+        meta: { words: countWords(pastedText), chars: pastedText.length },
+      });
+    }
+  };
+
+  const handleEditorCopy = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const target = e.currentTarget;
+    const selectedLen = Math.max(0, (target.selectionEnd ?? 0) - (target.selectionStart ?? 0));
+    if (selectedLen > 0) {
+      onLogActivity('copy_action', {
+        stage,
+        wordCount,
+        meta: { chars: selectedLen },
+      });
     }
   };
 
@@ -140,6 +257,12 @@ export function StageWorkspace({
 
     setAiLoading(true);
     setAiError(null);
+    onLogActivity('ai_requested', {
+      stage: 'stage2',
+      detail: queryText,
+      wordCount,
+      meta: { mode },
+    });
 
     try {
       const response = await fetch('/api/ai/assist', {
@@ -163,21 +286,33 @@ export function StageWorkspace({
         t.aiRequestFailed(response.status),
       );
 
+      const suggestions = Array.isArray(data.suggestions) ? data.suggestions : [];
       const newLog: AiInteractionLog = {
         id: `ai-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         timestamp: new Date().toISOString(),
         mode,
         userQuery: queryText,
         summary: data.summary || '',
-        suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
+        suggestions,
         appliedCount: 0,
       };
       onAddAiLog(newLog);
+      onLogActivity('ai_succeeded', {
+        stage: 'stage2',
+        wordCount,
+        meta: { suggestionCount: suggestions.length },
+      });
       if (mode === 'custom') {
         setCustomPrompt('');
       }
     } catch (err: unknown) {
-      setAiError(err instanceof Error ? err.message : t.aiGenericError);
+      const msg = err instanceof Error ? err.message : t.aiGenericError;
+      setAiError(msg);
+      onLogActivity('ai_failed', {
+        stage: 'stage2',
+        detail: msg.slice(0, 140),
+        wordCount,
+      });
     } finally {
       setAiLoading(false);
     }
@@ -188,13 +323,24 @@ export function StageWorkspace({
     if (result.applied) {
       onChangeStage2Essay(result.nextEssay);
       onIncrementLogApplied(logId);
+      onLogActivity('ai_suggestion_applied', {
+        stage: 'stage2',
+        detail: item.title,
+        wordCount: countWords(result.nextEssay),
+        meta: { mode: result.mode },
+      });
     }
   };
 
-  const handleCopyText = async (key: string, text: string) => {
+  const handleCopyText = async (key: string, text: string, title?: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
+      onLogActivity('ai_suggestion_copied', {
+        stage: 'stage2',
+        detail: title || '',
+        wordCount,
+      });
       setTimeout(() => setCopiedKey(null), 1500);
     } catch {
       // Clipboard API unavailable
@@ -306,7 +452,17 @@ export function StageWorkspace({
               {promptTips && (
                 <button
                   type="button"
-                  onClick={() => setShowPromptTips((prev) => !prev)}
+                  onClick={() => {
+                    setShowPromptTips((prev) => {
+                      const next = !prev;
+                      onLogActivity('tips_toggled', {
+                        stage,
+                        detail: next ? (locale === 'en' ? 'Opened tips' : '展开提示') : locale === 'en' ? 'Closed tips' : '收起提示',
+                        wordCount,
+                      });
+                      return next;
+                    });
+                  }}
                   className="text-xs font-medium text-blue-700 hover:underline whitespace-nowrap shrink-0"
                 >
                   {showPromptTips ? t.collapseTips : t.examTipsBtn}
@@ -340,7 +496,17 @@ export function StageWorkspace({
               {!isStage1 && (
                 <button
                   type="button"
-                  onClick={() => setShowDiff((prev) => !prev)}
+                  onClick={() => {
+                    setShowDiff((prev) => {
+                      const next = !prev;
+                      onLogActivity('diff_toggled', {
+                        stage: 'stage2',
+                        detail: next ? (locale === 'en' ? 'Opened diff view' : '查看修订差异') : locale === 'en' ? 'Back to editor' : '返回编辑',
+                        wordCount,
+                      });
+                      return next;
+                    });
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     showDiff
                       ? 'bg-slate-900 text-white'
@@ -419,12 +585,16 @@ export function StageWorkspace({
                 <textarea
                   id="essay-editor"
                   value={activeText}
-                  onChange={(e) =>
-                    isStage1
-                      ? onChangeStage1Essay(e.target.value)
-                      : onChangeStage2Essay(e.target.value)
-                  }
+                  onChange={(e) => {
+                    recordWritingChange(e.target.value);
+                    if (isStage1) {
+                      onChangeStage1Essay(e.target.value);
+                    } else {
+                      onChangeStage2Essay(e.target.value);
+                    }
+                  }}
                   onPaste={handlePaste}
+                  onCopy={handleEditorCopy}
                   spellCheck={!isStage1 || !strictNoPaste}
                   autoComplete={isStage1 && strictNoPaste ? 'off' : 'on'}
                   autoCorrect={isStage1 && strictNoPaste ? 'off' : 'on'}
@@ -444,10 +614,7 @@ export function StageWorkspace({
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 border border-amber-200 text-amber-700">
                   <Lock className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <div>
-                  <h2 className="text-sm font-semibold text-slate-900">{t.aiLockedTitle}</h2>
-                  <p className="text-xs text-slate-500">{t.aiLockedSubtitle}</p>
-                </div>
+                <h2 className="text-sm font-semibold text-slate-900">{t.aiLockedTitle}</h2>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 opacity-60">
@@ -591,7 +758,7 @@ export function StageWorkspace({
                                 </button>
                                 <button
                                   type="button"
-                                  onClick={() => handleCopyText(copyId, sug.improved)}
+                                  onClick={() => handleCopyText(copyId, sug.improved, sug.title)}
                                   className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 whitespace-nowrap"
                                 >
                                   {copiedKey === copyId ? (

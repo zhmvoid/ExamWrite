@@ -111,6 +111,38 @@ export interface DualEvaluationReport {
   comparison: DualComparisonEvaluation;
 }
 
+export type ExamActivityType =
+  | 'exam_started'
+  | 'first_input'
+  | 'writing_milestone'
+  | 'writing_burst'
+  | 'paste_blocked'
+  | 'paste_allowed'
+  | 'copy_action'
+  | 'window_blur'
+  | 'window_focus'
+  | 'tips_toggled'
+  | 'diff_toggled'
+  | 'stage1_submitted'
+  | 'ai_requested'
+  | 'ai_succeeded'
+  | 'ai_failed'
+  | 'ai_suggestion_applied'
+  | 'ai_suggestion_copied'
+  | 'stage2_submitted'
+  | 'evaluation_completed';
+
+export interface ExamActivityEvent {
+  id: string;
+  timestamp: string;
+  elapsedSec: number;
+  stage: 'stage1' | 'stage2';
+  type: ExamActivityType;
+  detail?: string;
+  wordCount?: number;
+  meta?: Record<string, number | string | boolean>;
+}
+
 export interface ExamSessionRecord {
   id: string;
   createdAt: string;
@@ -133,5 +165,6 @@ export interface ExamSessionRecord {
   stage2WordCount: number;
   stage2DurationSec: number;
   aiLogs: AiInteractionLog[];
+  activityLogs?: ExamActivityEvent[];
   report: DualEvaluationReport;
 }

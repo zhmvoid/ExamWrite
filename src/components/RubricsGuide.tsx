@@ -12,13 +12,10 @@ export function RubricsGuide({ locale, presets, onStartExam }: RubricsGuideProps
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {t.rubricsTitle}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">{t.rubricsSubtitle}</p>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+          {t.rubricsTitle}
+        </h1>
         <button
           type="button"
           onClick={onStartExam}
@@ -41,8 +38,8 @@ export function RubricsGuide({ locale, presets, onStartExam }: RubricsGuideProps
               </div>
               <div className="divide-y divide-slate-100">
                 {preset.dimensions.map((dim) => (
-                  <div key={dim.key} className="py-2 first:pt-0 last:pb-0">
-                    <div className="flex items-baseline justify-between gap-2 text-xs font-semibold text-slate-800">
+                  <div key={dim.key} className="py-3 first:pt-0 last:pb-0">
+                    <div className="flex items-baseline justify-between gap-2 text-xs font-medium text-slate-800">
                       <span>{dim.label}</span>
                       {locale === 'zh' && (
                         <span className="text-[11px] text-slate-400 font-normal">
@@ -50,7 +47,6 @@ export function RubricsGuide({ locale, presets, onStartExam }: RubricsGuideProps
                         </span>
                       )}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-500">{dim.description}</p>
                   </div>
                 ))}
               </div>

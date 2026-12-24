@@ -11,6 +11,7 @@ interface TopBarProps {
   activeStage: 'stage1' | 'stage2';
   hasActiveExam: boolean;
   hasActiveReport: boolean;
+  hasPublishedTask: boolean;
   archiveCount: number;
   onNavigate: (screen: AppScreen) => void;
   onStartQuickExam: () => void;
@@ -25,6 +26,7 @@ export function TopBar({
   activeStage,
   hasActiveExam,
   hasActiveReport,
+  hasPublishedTask,
   archiveCount,
   onNavigate,
   onStartQuickExam,
@@ -178,15 +180,15 @@ export function TopBar({
             >
               {t.ctaBackToLobby}
             </button>
-          ) : (
+          ) : userRole === 'teacher' || hasPublishedTask ? (
             <button
               type="button"
               onClick={onStartQuickExam}
               className="rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-800 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
             >
-              {userRole === 'teacher' ? t.ctaTryExam : t.ctaStartExam}
+              {userRole === 'teacher' ? t.ctaTryExam : t.acceptTaskCta}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
 

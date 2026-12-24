@@ -9,6 +9,7 @@ import type {
   PublishedExamTask,
 } from '../types/exam';
 import { computeClassStats } from '../utils/examMetrics';
+import { summarizeActivityLogs } from '../utils/activityLog';
 
 interface TeacherDashboardProps {
   locale: Locale;
@@ -100,13 +101,10 @@ export function TeacherDashboard({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {t.teacherTitle}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">{t.teacherSubtitle}</p>
-        </div>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">
+          {t.teacherTitle}
+        </h1>
       </div>
 
       {/* 4-Column Class KPI Strip */}
@@ -195,6 +193,11 @@ export function TeacherDashboard({
               {filteredRecords.map((rec) => {
                 const delta = rec.report.comparison.scoreDelta;
                 const reviewed = Boolean(rec.teacherComment?.trim());
+                const actStats = summarizeActivityLogs(rec.activityLogs ?? []);
+                const integrityNote = t.activityIntegrityBadge(
+                  actStats.tabSwitchCount,
+                  actStats.pasteBlockedCount,
+                );
                 return (
                   <div
                     key={rec.id}
@@ -215,12 +218,20 @@ export function TeacherDashboard({
 
                       <div className="text-sm font-medium text-slate-900">{rec.promptTitle}</div>
 
-                      <div className="text-xs text-slate-500 font-mono tabular-nums">
-                        {t.submissionStats(
-                          rec.stage1WordCount,
-                          rec.stage2WordCount,
-                          rec.aiLogs.length,
-                          rec.report.comparison.dependencyIndex,
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 font-mono tabular-nums">
+                        <span>
+                          {t.submissionStats(
+                            rec.stage1WordCount,
+                            rec.stage2WordCount,
+                            rec.aiLogs.length,
+                            rec.report.comparison.dependencyIndex,
+                          )}
+                        </span>
+                        {integrityNote && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="text-amber-700 font-medium">{integrityNote}</span>
+                          </>
                         )}
                       </div>
                     </div>
