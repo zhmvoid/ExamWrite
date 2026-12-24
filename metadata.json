@@ -1,0 +1,6 @@
+{
+  "name": "墨试 · 英语写作双阶段模拟考场",
+  "description": "模拟真实英语写作考试的双阶段训练与测评平台：第一阶段严格闭卷禁用 AI，第二阶段解锁 AI 协同润色，并生成两次独立对比测评报告。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
